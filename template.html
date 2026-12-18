@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="{{ROBOTS}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:image" content="{{OGIMAGE}}">
+<meta name="theme-color" content="#2f6f78">
+<link rel="icon" href="{{ROOT}}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="{{ROOT}}style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="{{ROOT}}">광교산울교회 <small>온라인 주보</small></a><button id="qrBtn" type="button">QR</button><a class="tb" href="{{ROOT}}archive/">지난 주보</a></header>
+<main id="app"><noscript><p class="band">주보를 보려면 자바스크립트를 켜 주세요.</p></noscript></main>
+<footer id="foot"></footer>
+<dialog id="qrDlg">
+<h3>QR 코드</h3>
+<p class="note">늘 최신 주보로 연결되는 주소입니다. 휴대폰에서는 QR을 길게 눌러 저장할 수 있습니다.</p>
+<div id="qrBox"></div>
+<p id="qrUrl" class="note" style="word-break:break-all;text-align:center"></p>
+<div class="row"><button type="button" id="qrClose">닫기</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script id="data" type="application/json">{{DATA}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="{{ROOT}}app.js"></script>
+</body>
+</html>
