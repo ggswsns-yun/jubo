@@ -32,8 +32,8 @@ const art = B => !B.art ? hills() : B.art.type === 'advent' ? wreath(B.art.week,
 const sec = (id, title, body, cls = '') => `<section class="band ${cls}" id="${id}"><div class="wrap"><h2>${esc(title)}</h2>${body}</div></section>`;
 
 function issue() {
-  const tabs = [['order','예배 순서'],['share','설교 나눔'],['news','광고'],['cal','일정'],['qt','주간 묵상'],['book','추천도서'],['give','헌금'],['serve','섬김'],['info','교회 안내']]
-    .filter(([id]) => id==='give'||id==='info'||id==='serve' ? true : id==='cal' ? B.events?.length : id==='share' ? B.share?.length : id==='book' ? B.book : B[id]?.length);
+  const tabs = [['order','예배 순서'],['share','설교 나눔'],['news','광고'],['cal','일정'],['qt','주간 묵상'],['column', B.column?.label || '칼럼'],['book','추천도서'],['give','헌금'],['serve','섬김'],['info','교회 안내']]
+    .filter(([id]) => id==='give'||id==='info'||id==='serve' ? true : id==='cal' ? B.events?.length : id==='share' ? B.share?.length : id==='book' ? B.book : id==='column' ? B.column : B[id]?.length);
   let h = `<nav class="tabs scroll" aria-label="주보 바로가기">${tabs.map(([i,t]) => `<a href="#${i}">${t}</a>`).join('')}<a href="${R}archive/">지난 주보</a></nav>`;
   if (!P.isLatest) h += `<div class="old">${esc(longDate(B.date))} 주보입니다. <a href="${R}">이번 주 주보 보기</a></div>`;
 
@@ -54,15 +54,22 @@ ${B.verse ? `<p class="verse">${esc(B.verse.text)} (${esc(B.verse.ref)})</p>` : 
 
   if (B.events?.length) h += sec('cal', B.eventsTitle || '교회 행사', `<div class="tl">${B.events.map(e => {
     const ds = e.date.replace(/-/g,''), t = s => s.replace(':','') + '00';
+    const ymd = d => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    let dates;
+    if (e.start) dates = ds + 'T' + t(e.start) + '/' + ds + 'T' + t(e.end || e.start);
+    else { const x = pd(e.endDate || e.date); x.setDate(x.getDate() + 1); dates = ds + '/' + ymd(x); }
     const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Seoul&text=' + encodeURIComponent(C.name + ' ' + e.title) +
-      '&dates=' + ds + 'T' + t(e.start) + '/' + ds + 'T' + t(e.end) + '&location=' + encodeURIComponent((C.name + ' ' + (e.place||'')).trim());
-    return `<div class="${pd(e.date) < today ? 'past' : ''}"><span class="d">${esc(e.label)}</span><span>${esc(e.title)}${e.place ? ' · ' + esc(e.place) : ''}</span><a href="${url}" target="_blank" rel="noopener">캘린더에 추가</a></div>`;
+      '&dates=' + dates + '&location=' + encodeURIComponent((C.name + ' ' + (e.place||'')).trim());
+    return `<div class="${pd(e.endDate || e.date) < today ? 'past' : ''}"><span class="d">${esc(e.label)}</span><span>${esc(e.title)}${e.place ? ' · ' + esc(e.place) : ''}</span><a href="${url}" target="_blank" rel="noopener">캘린더에 추가</a></div>`;
   }).join('')}</div>`, 'dark');
 
   if (B.qt?.length) h += sec('qt','주간 묵상 및 성경읽기', `<div class="qt">${B.qt.map(q => {
     const on = pd(q.date).getTime() === today.getTime(), d = pd(q.date);
     return `<div class="${on ? 'today' : ''}"><b>${esc(q.day)}<small>${d.getMonth()+1}/${d.getDate()}${on ? ' 오늘' : ''}</small></b><span><small>묵상</small>${esc(q.meditate)}</span><span><small>읽기</small>${esc(q.read)}</span><span><small>새벽 설교</small>${esc(q.preacher)}</span></div>`;
   }).join('')}</div>${B.qtNote ? `<p class="note">${esc(B.qtNote)}</p>` : ''}`);
+
+  if (B.column) { const k = B.column;
+    h += sec('column', k.title, `<div class="letter">${k.paras.map(p => `<p>${esc(p)}</p>`).join('')}${k.author ? `<p class="sign">${esc(k.author)}</p>` : ''}</div>`); }
 
   if (B.book) { const k = B.book;
     h += sec('book', `이달의 추천도서 (${k.month})`, `<div class="bk"><div class="cover" aria-hidden="true"><b>${esc(k.title)}</b><span>${esc(k.author)}</span></div>
@@ -79,7 +86,8 @@ ${B.attendance ? `<div><h3>지난 주 예배 인원</h3><div class="tot">${esc(B
 
   const r = B.roster;
   h += sec('serve','섬김', `<div class="cols">
-${r ? `<div><h3>주일 예배 봉사</h3><table><thead><tr><th></th>${r.prayer.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody><tr><td>기도 및 봉헌</td>${r.prayer.map(p => `<td>${p.slice(1).map(esc).join('<br>')}</td>`).join('')}</tr></tbody></table>
+${r?.rows ? `<div><h3>주일 예배 봉사</h3><table><thead><tr><th>날짜</th><th>기도 및 봉헌 (1·2·3부)</th><th>청소</th><th>식당</th></tr></thead><tbody>${r.rows.map(x => `<tr><td>${esc(x.date)}</td><td>${x.people.map(esc).join(' · ')}</td><td>${esc(x.cleaning)}</td><td>${esc(x.kitchen)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+${r?.prayer ? `<div><h3>주일 예배 봉사</h3><table><thead><tr><th></th>${r.prayer.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody><tr><td>기도 및 봉헌</td>${r.prayer.map(p => `<td>${p.slice(1).map(esc).join('<br>')}</td>`).join('')}</tr></tbody></table>
 <table style="margin-top:12px"><tbody>${r.cleaning ? `<tr><td>청소봉사</td><td>${esc(r.cleaning)}</td></tr>` : ''}${r.kitchen ? `<tr><td>식당봉사</td><td>${esc(r.kitchen)}</td></tr>` : ''}</tbody></table></div>` : ''}
 <div class="staff"><h3>교회를 섬기는 분들</h3>${C.staff.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
 </div><div class="chips">${C.communities.map(c => `<span>${esc(c)}</span>`).join('')}</div>`, 'pale');
