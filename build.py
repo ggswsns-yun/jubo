@@ -53,6 +53,16 @@ def main():
     (OUT / "robots.txt").write_text(
         "User-agent: *\nDisallow: /\n" if church.get("noindex") else "User-agent: *\nAllow: /\n")
 
+    # 성탄 발표 등 가사: content/lyrics/ 의 txt 파일을 읽어 넣는다 (비어 있으면 표시하지 않음)
+    for b in issues:
+        for grp in b.get("program", []):
+            for song in grp.get("songs", []):
+                f = ROOT / "content/lyrics" / song.get("file", "")
+                if song.get("file") and f.is_file():
+                    text = f.read_text(encoding="utf-8").strip()
+                    if text:
+                        song["lyrics"] = text
+
     listing = [{"date": b["date"], "season": b["season"], "title": b["sermon"]["title"],
                 "ref": b["sermon"]["ref"]} for b in issues]
     name = church["name"]

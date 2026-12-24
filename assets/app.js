@@ -61,7 +61,7 @@ ${(x.paras||[]).map(p => `<p>${esc(p)}</p>`).join('')}${x.note ? `<p class="gn">
 <ol class="order">${B.order.map(o => `<li><b>${esc(o.name)}${o.stand ? ' <span class="stand">●</span>' : ''}</b><div>${esc(o.detail)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div></li>`).join('')}</ol>
 <p class="note"><span class="stand">●</span> 표시 순서에는 일어나 주시기 바랍니다. ${esc(C.offeringNote)}</p>`);
 
-  if (B.program?.length) h += sec('program', B.programTitle || '발표 순서', `<ol class="prog">${B.program.map(x => `<li><b>${esc(x.dept)}</b><span>${esc(x.title)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</li>`).join('')}</ol>`, 'pale');
+  if (B.program?.length) h += sec('program', B.programTitle || '발표 순서', `<div class="prog">${B.program.map(x => `<details><summary><b>${esc(x.dept)}</b><span>${(x.songs||[]).map(s => esc(s.title)).join(' · ')}</span></summary>${(x.songs||[]).map(s => `<div class="song"><h3>${esc(s.title)}</h3>${s.note ? `<small>${esc(s.note)}</small>` : ''}${s.lyrics ? `<pre class="lyr">${esc(s.lyrics)}</pre>` : ''}</div>`).join('')}</details>`).join('')}</div><p class="note">부서 이름을 누르면 곡 정보가 펼쳐집니다.</p>`, 'pale');
 
   if (B.share?.length) h += sec('share','주일 설교 나눔', `<ol>${B.share.map(q => `<li>${esc(q)}</li>`).join('')}</ol>`, 'pale qs');
 
