@@ -102,8 +102,8 @@ a.ln{color:var(--tealtx);font-weight:500}
 .arc li b{font-family:"Gowun Batang",serif;font-size:18px}
 .arc li span{color:var(--mute);font-size:14px}
 .arc .yr{font-family:"Gowun Batang",serif;font-size:22px;margin:28px 0 4px;color:var(--tealtx)}
-.dark .arc li a{border-color:rgba(255,255,255,.2)}
-.dark .arc li span{color:#cfe3e5}
+.dark.arc li a{border-color:rgba(255,255,255,.2)}.dark.arc .ln{color:#fff}
+.dark.arc li span{color:#cfe3e5}
 .pdf{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none}
 
 footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mute);text-align:center;line-height:1.8}
@@ -118,3 +118,4 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:12px}
 .letter{max-width:68ch;font-size:17px}
 .letter p{margin:0 0 1em}
 .letter .sign{text-align:end;font-family:"Gowun Batang",serif;color:var(--tealtx)}
+.acc div.sp{border:2px solid var(--rose);background:var(--pale)}

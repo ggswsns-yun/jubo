@@ -1,6 +1,7 @@
 {
 const P = JSON.parse(document.getElementById('data').textContent);
 const B = P.b, C = P.c, R = P.root;
+const SP = B?.specialAccounts?.length || 0, ACC = [...(B?.specialAccounts || []), ...C.accounts];
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd = s => { const [a,b,c] = s.split('-').map(Number); return new Date(a, b-1, c); };
@@ -38,7 +39,7 @@ function issue() {
   if (!P.isLatest) h += `<div class="old">${esc(longDate(B.date))} 주보입니다. <a href="${R}">이번 주 주보 보기</a></div>`;
 
   h += `<section class="band hero"><div>
-<div class="k">${esc(longDate(B.date))} · ${esc(B.volume)} · ${esc(B.season)} ${esc(B.service)}</div>
+<div class="k">${[longDate(B.date), B.volume, [B.season, B.service].filter(Boolean).join(' ')].filter(Boolean).map(esc).join(' · ')}</div>
 <h1>${esc(B.sermon.title)}</h1><div class="ref">${esc(B.sermon.ref)} · ${esc(B.sermon.preacher)}</div>
 <div class="times">${(B.times||[]).map(t => `<span>${esc(t)}</span>`).join('')}</div>
 ${B.verse ? `<p class="verse">${esc(B.verse.text)} (${esc(B.verse.ref)})</p>` : ''}
@@ -77,7 +78,7 @@ ${B.verse ? `<p class="verse">${esc(B.verse.text)} (${esc(B.verse.ref)})</p>` : 
 ${k.essay ? `<details><summary>기고 · ${esc(k.essay.title)} (${esc(k.essay.author)})</summary>${k.essay.paras.map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}`, 'pale'); }
 
   let give = `<p style="margin-top:-6px">예금주 <b>${esc(C.accountHolder)}</b> · ${esc(C.accountNote)}</p>
-<div class="acc">${C.accounts.map(([n,b,a],i) => `<div><span><b>${esc(n)}</b><small>${esc(b)} ${esc(a)}</small></span><button type="button" data-i="${i}">복사</button></div>`).join('')}</div>`;
+<div class="acc">${ACC.map(([n,b,a],i) => `<div class="${i < SP ? 'sp' : ''}"><span><b>${esc(n)}</b><small>${esc(b)} ${esc(a)}</small></span><button type="button" data-i="${i}">복사</button></div>`).join('')}</div>`;
   if (C.showStats && (B.offering || B.attendance)) give += `<div class="cols stats">
 ${B.offering ? `<div><h3>지난 주 헌금 (온라인 포함)</h3><div class="tot">${won(B.offering.total)}원</div><table><tbody>${B.offering.items.map(([n,v]) => `<tr><td>${esc(n)}</td><td class="r">${won(v)}</td></tr>`).join('')}</tbody></table>${B.offering.note ? `<p class="note">${esc(B.offering.note)}</p>` : ''}</div>` : ''}
 ${B.attendance ? `<div><h3>지난 주 예배 인원</h3><div class="tot">${esc(B.attendance.at(-1)[4])}명</div><table><thead><tr><th>부서</th><th class="r">남</th><th class="r">여</th><th class="r">온라인</th><th class="r">계</th></tr></thead><tbody>${B.attendance.map((r,i,a) => `<tr class="${i===a.length-1?'sum':''}">${r.map((c,j) => `<td class="${j?'r':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
@@ -130,7 +131,7 @@ let tt;
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); };
 document.addEventListener('click', async e => {
   const b = e.target.closest('.acc button'); if (!b) return;
-  const [n, bk, a] = C.accounts[b.dataset.i];
+  const [n, bk, a] = ACC[b.dataset.i];
   try { await navigator.clipboard.writeText(a); toast(`${n} 계좌(${bk})를 복사했습니다`); } catch (_) { toast(`${bk} ${a}`); }
 });
 
