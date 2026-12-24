@@ -27,31 +27,45 @@ const hills = () => `<svg viewBox="0 0 360 300" role="img" aria-label="광교산
 <path d="M180 250 V190" stroke="#e8f5e9" stroke-width="5" stroke-linecap="round"/>
 <path d="M180 205 C150 200 140 175 150 160 C170 165 182 185 180 205z" fill="#a5d6a7"/><path d="M180 195 C205 188 220 165 212 150 C192 155 178 175 180 195z" fill="#c8e6c9"/>
 <circle cx="285" cy="70" r="26" fill="#f6e7b0" opacity=".9"/></svg>`;
-const art = B => !B.art ? hills() : B.art.type === 'advent' ? wreath(B.art.week, false) : B.art.type === 'christmas' ? wreath(4, true) : hills();
+const star = () => `<svg viewBox="0 0 360 300" role="img" aria-label="밤하늘의 큰 별과 언덕 위의 양들">
+<g fill="#fff" opacity=".8"><circle cx="40" cy="40" r="2"/><circle cx="320" cy="60" r="2.5"/><circle cx="70" cy="150" r="1.5"/><circle cx="300" cy="170" r="2"/><circle cx="110" cy="70" r="1.5"/></g>
+<g stroke="#f2c664" stroke-width="3" stroke-linecap="round"><path d="M215 30v18M215 192v18M155 120h18M257 120h18M175 80l11 11M244 149l11 11M255 80l-11 11M186 149l-11 11"/></g>
+<path d="M215 52 C221 100 232 112 268 120 C232 128 221 140 215 188 C209 140 198 128 162 120 C198 112 209 100 215 52z" fill="#f2c664"/>
+<path d="M14 272 Q180 196 346 272 Z" fill="#f4f1ea"/>
+<g fill="#fff"><ellipse cx="96" cy="236" rx="22" ry="14"/><circle cx="76" cy="232" r="8" fill="#2b2b2b"/><ellipse cx="150" cy="226" rx="26" ry="16"/><circle cx="174" cy="220" r="9" fill="#2b2b2b"/></g>
+<g stroke="#2b2b2b" stroke-width="3"><path d="M88 248v10M104 248v10M140 240v12M158 240v12"/></g></svg>`;
+const art = B => B.art?.type === 'star' ? star() : !B.art ? hills() : B.art.type === 'advent' ? wreath(B.art.week, false) : B.art.type === 'christmas' ? wreath(4, true) : hills();
 
 /* ---------- 구역 ---------- */
 const sec = (id, title, body, cls = '') => `<section class="band ${cls}" id="${id}"><div class="wrap"><h2>${esc(title)}</h2>${body}</div></section>`;
 
 function issue() {
-  const tabs = [['order','예배 순서'],['share','설교 나눔'],['news','광고'],['cal','일정'],['qt','주간 묵상'],['column', B.column?.label || '칼럼'],['book','추천도서'],['give','헌금'],['serve','섬김'],['info','교회 안내']]
-    .filter(([id]) => id==='give'||id==='info'||id==='serve' ? true : id==='cal' ? B.events?.length : id==='share' ? B.share?.length : id==='book' ? B.book : id==='column' ? B.column : B[id]?.length);
+  const tabs = [...(B.special ? [['gift', B.special.tab || '특별헌금']] : []),['order','예배 순서'],...(B.program?.length ? [['program', B.programTab || '발표']] : []),['share','설교 나눔'],['news','광고'],['cal','일정'],['qt','주간 묵상'],['column', B.column?.label || '칼럼'],['book','추천도서'],['give','헌금'],['serve','섬김'],['info','교회 안내']]
+    .filter(([id]) => ['give','info','serve','gift','program'].includes(id) ? true : id==='cal' ? B.events?.length : id==='share' ? B.share?.length : id==='book' ? B.book : id==='column' ? B.column : B[id]?.length);
   let h = `<nav class="tabs scroll" aria-label="주보 바로가기">${tabs.map(([i,t]) => `<a href="#${i}">${t}</a>`).join('')}<a href="${R}archive/">지난 주보</a></nav>`;
   if (!P.isLatest) h += `<div class="old">${esc(longDate(B.date))} 주보입니다. <a href="${R}">이번 주 주보 보기</a></div>`;
 
-  h += `<section class="band hero"><div>
+  h += `<section class="band hero${B.theme ? ' ' + esc(B.theme) : ''}"><div>
 <div class="k">${[longDate(B.date), B.volume, [B.season, B.service].filter(Boolean).join(' ')].filter(Boolean).map(esc).join(' · ')}</div>
 <h1>${esc(B.sermon.title)}</h1><div class="ref">${esc(B.sermon.ref)} · ${esc(B.sermon.preacher)}</div>
 <div class="times">${(B.times||[]).map(t => `<span>${esc(t)}</span>`).join('')}</div>
 ${B.verse ? `<p class="verse">${esc(B.verse.text)} (${esc(B.verse.ref)})</p>` : ''}
 </div>${art(B)}</section>`;
 
+  if (B.special) { const x = B.special, i = ACC.findIndex(a => a[2] === x.account[2]);
+    h += `<section class="band gift" id="gift"><div class="wrap"><div class="gk">${esc(x.kicker || '특별헌금')}</div><h2>${esc(x.title)}</h2>
+<div class="gacc"><div><span>${esc(x.account[1])}</span><b>${esc(x.account[2])}</b><small>예금주 ${esc(C.accountHolder)}</small></div><button type="button" class="gcopy" data-i="${i}">계좌번호 복사</button></div>
+${(x.paras||[]).map(p => `<p>${esc(p)}</p>`).join('')}${x.note ? `<p class="gn">${esc(x.note)}</p>` : ''}</div></section>`; }
+
   h += sec('order','예배 순서', `${B.leaders?.length ? `<div class="lead"><span>인도</span>${B.leaders.map(l => `<span>${esc(l)}</span>`).join('')}</div>` : ''}
 <ol class="order">${B.order.map(o => `<li><b>${esc(o.name)}${o.stand ? ' <span class="stand">●</span>' : ''}</b><div>${esc(o.detail)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div></li>`).join('')}</ol>
 <p class="note"><span class="stand">●</span> 표시 순서에는 일어나 주시기 바랍니다. ${esc(C.offeringNote)}</p>`);
 
+  if (B.program?.length) h += sec('program', B.programTitle || '발표 순서', `<ol class="prog">${B.program.map(x => `<li><b>${esc(x.dept)}</b><span>${esc(x.title)}</span>${x.note ? `<small>${esc(x.note)}</small>` : ''}</li>`).join('')}</ol>`, 'pale');
+
   if (B.share?.length) h += sec('share','주일 설교 나눔', `<ol>${B.share.map(q => `<li>${esc(q)}</li>`).join('')}</ol>`, 'pale qs');
 
-  if (B.news?.length) h += sec('news','교회 소식 및 광고', `<div class="news">${B.news.map((n,i) => `<article><h3><span class="n">${i+1}</span>${esc(n.title)}</h3>${n.lines.map(l => `<p>${esc(l)}</p>`).join('')}</article>`).join('')}</div>`);
+  if (B.news?.length) h += sec('news','교회 소식 및 광고', `<div class="news">${B.news.map((n,i) => `<article><h3><span class="n">${i+1}</span>${esc(n.title)}</h3>${n.lines.map(l => `<p>${esc(l)}</p>`).join('')}${(n.links||[]).map(k => `<p><a class="nl" href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.text)}</a></p>`).join('')}</article>`).join('')}</div>`);
 
   if (B.events?.length) h += sec('cal', B.eventsTitle || '교회 행사', `<div class="tl">${B.events.map(e => {
     const ds = e.date.replace(/-/g,''), t = s => s.replace(':','') + '00';
@@ -130,7 +144,7 @@ $('foot').innerHTML = `${esc(C.denomination)} ${esc(C.name)} · ${esc(C.motto)}<
 let tt;
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); };
 document.addEventListener('click', async e => {
-  const b = e.target.closest('.acc button'); if (!b) return;
+  const b = e.target.closest('.acc button, .gcopy'); if (!b) return;
   const [n, bk, a] = ACC[b.dataset.i];
   try { await navigator.clipboard.writeText(a); toast(`${n} 계좌(${bk})를 복사했습니다`); } catch (_) { toast(`${bk} ${a}`); }
 });

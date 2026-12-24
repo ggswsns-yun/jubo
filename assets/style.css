@@ -119,3 +119,21 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:12px}
 .letter p{margin:0 0 1em}
 .letter .sign{text-align:end;font-family:"Gowun Batang",serif;color:var(--tealtx)}
 .acc div.sp{border:2px solid var(--rose);background:var(--pale)}
+.hero.night{background:#1d2a4d}
+.hero.night .verse{border-color:#f2c664}
+.gift{background:#fff7e6;color:#2a1d05}
+.gift .gk{font-weight:700;color:#a35c00;font-size:15px;margin-bottom:8px}
+.gift h2{color:#2a1d05}
+.gacc{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;background:#fff;border:2px solid #f2c664;border-radius:14px;padding:18px 20px;margin:6px 0 20px}
+.gacc div{flex:1 1 220px}
+.gacc span{display:block;font-size:15px;color:#7a5a20}
+.gacc b{display:block;font-size:clamp(24px,5vw,32px);letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#1d2a4d}
+.gacc small{color:#7a5a20;font-size:14px}
+.gcopy{background:#1d2a4d;color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 20px;font-size:16px;font-weight:700}
+.gift p{max-width:62ch;margin:0 0 10px}
+.gift .gn{font-size:13px;color:#7a5a20}
+.prog{list-style:none;margin:0;padding:0;counter-reset:p}
+.prog li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.prog b{color:var(--tealtx)}
+.prog small{grid-column:2;color:var(--mute);font-size:14px}
+.news a.nl{color:var(--tealtx);font-weight:700}
