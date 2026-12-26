@@ -63,7 +63,7 @@ def main():
                     if text:
                         song["lyrics"] = text
 
-    listing = [{"date": b["date"], "season": b["season"], "title": b["sermon"]["title"],
+    listing = [{"date": b["date"], "season": b.get("season") or b.get("service", ""), "title": b["sermon"]["title"],
                 "ref": b["sermon"]["ref"]} for b in issues]
     name = church["name"]
 

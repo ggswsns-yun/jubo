@@ -116,7 +116,7 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b2628;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .letter{max-width:68ch;font-size:17px}
-.letter p{margin:0 0 1em}
+.letter p{margin:0 0 1em;white-space:pre-line}
 .letter .sign{text-align:end;font-family:"Gowun Batang",serif;color:var(--tealtx)}
 .acc div.sp{border:2px solid var(--rose);background:var(--pale)}
 .hero.night{background:#1d2a4d}
@@ -145,3 +145,4 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:12px}
 .song small{color:var(--mute);font-size:14px}
 .lyr{white-space:pre-wrap;font:16px/1.8 "Noto Sans KR",sans-serif;margin:10px 0 0;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
 @media(max-width:480px){.song{padding-left:0}}
+.qt.one div{grid-template-columns:4.5em minmax(0,1fr)}

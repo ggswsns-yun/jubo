@@ -78,9 +78,9 @@ ${(x.paras||[]).map(p => `<p>${esc(p)}</p>`).join('')}${x.note ? `<p class="gn">
     return `<div class="${pd(e.endDate || e.date) < today ? 'past' : ''}"><span class="d">${esc(e.label)}</span><span>${esc(e.title)}${e.place ? ' · ' + esc(e.place) : ''}</span><a href="${url}" target="_blank" rel="noopener">캘린더에 추가</a></div>`;
   }).join('')}</div>`, 'dark');
 
-  if (B.qt?.length) h += sec('qt','주간 묵상 및 성경읽기', `<div class="qt">${B.qt.map(q => {
+  if (B.qt?.length) h += sec('qt', B.qt.some(q => q.read) ? '주간 묵상 및 성경읽기' : '주간 묵상', `<div class="qt${B.qt.some(q => q.read) ? '' : ' one'}">${B.qt.map(q => {
     const on = pd(q.date).getTime() === today.getTime(), d = pd(q.date);
-    return `<div class="${on ? 'today' : ''}"><b>${esc(q.day)}<small>${d.getMonth()+1}/${d.getDate()}${on ? ' 오늘' : ''}</small></b><span><small>묵상</small>${esc(q.meditate)}</span><span><small>읽기</small>${esc(q.read)}</span><span><small>새벽 설교</small>${esc(q.preacher)}</span></div>`;
+    return `<div class="${on ? 'today' : ''}"><b>${esc(q.day)}<small>${d.getMonth()+1}/${d.getDate()}${on ? ' 오늘' : ''}</small></b><span><small>묵상</small>${esc(q.meditate)}</span>${q.read ? `<span><small>읽기</small>${esc(q.read)}</span>` : ''}${q.preacher ? `<span><small>새벽 설교</small>${esc(q.preacher)}</span>` : ''}</div>`;
   }).join('')}</div>${B.qtNote ? `<p class="note">${esc(B.qtNote)}</p>` : ''}`);
 
   if (B.column) { const k = B.column;
